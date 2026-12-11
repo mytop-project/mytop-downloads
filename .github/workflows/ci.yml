@@ -52,9 +52,18 @@ jobs:
   # A green main whose version has no tag yet is released: CI tags v<version> on this commit, and that tag is
   # what the programs pin (#867 D2). To release, raise lib.version in gradle.properties (and the CHANGELOG) in
   # the change that needs it.
+  # The library's published spec (mytop-project/droidtop-platforms library-spec.yml): its Kotlin API dumps, AIDL
+  # files and Rust API listings, which a program compares before moving to a new release (the owner,
+  # 2026-12-11: "implement that library spec in EVERY library"). Rust listings must match the code; since the
+  # last release AIDL only grows and other breaking changes need a breaking version.
+  spec:
+    uses: mytop-project/droidtop-platforms/.github/workflows/library-spec.yml@10323d975d59f4131d8e3760ab079524ce8bf017
+    with:
+      platforms-ref: 10323d975d59f4131d8e3760ab079524ce8bf017
+
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [test, api-compat]
+    needs: [test, api-compat, spec]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
