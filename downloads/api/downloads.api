@@ -1,0 +1,62 @@
+public final class dev/droidtop/shared/downloads/JobNumbers {
+	public fun <init> ()V
+	public fun <init> (JJJJII)V
+	public synthetic fun <init> (JJJJIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()J
+	public final fun component5 ()I
+	public final fun component6 ()I
+	public final fun copy (JJJJII)Ldev/droidtop/shared/downloads/JobNumbers;
+	public static synthetic fun copy$default (Ldev/droidtop/shared/downloads/JobNumbers;JJJJIIILjava/lang/Object;)Ldev/droidtop/shared/downloads/JobNumbers;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBytesDone ()J
+	public final fun getBytesTotal ()J
+	public final fun getDownloadBps ()J
+	public final fun getItemsDone ()I
+	public final fun getItemsTotal ()I
+	public final fun getUploadBps ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/droidtop/shared/downloads/JobProgressKt {
+	public static final fun jobPercent (ILdev/droidtop/shared/downloads/JobNumbers;)I
+}
+
+public final class dev/droidtop/shared/downloads/JobState : java/lang/Enum {
+	public static final field DONE Ldev/droidtop/shared/downloads/JobState;
+	public static final field FAILED Ldev/droidtop/shared/downloads/JobState;
+	public static final field HELD Ldev/droidtop/shared/downloads/JobState;
+	public static final field PAUSED Ldev/droidtop/shared/downloads/JobState;
+	public static final field RUNNING Ldev/droidtop/shared/downloads/JobState;
+	public static final field WAITING_FOR_NETWORK Ldev/droidtop/shared/downloads/JobState;
+	public static final field WAITING_TO_RETRY Ldev/droidtop/shared/downloads/JobState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/droidtop/shared/downloads/JobState;
+	public static fun values ()[Ldev/droidtop/shared/downloads/JobState;
+}
+
+public final class dev/droidtop/shared/downloads/JobWait {
+	public fun <init> (Ldev/droidtop/shared/downloads/WaitReason;Ljava/lang/Long;)V
+	public synthetic fun <init> (Ldev/droidtop/shared/downloads/WaitReason;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ldev/droidtop/shared/downloads/WaitReason;
+	public final fun component2 ()Ljava/lang/Long;
+	public final fun copy (Ldev/droidtop/shared/downloads/WaitReason;Ljava/lang/Long;)Ldev/droidtop/shared/downloads/JobWait;
+	public static synthetic fun copy$default (Ldev/droidtop/shared/downloads/JobWait;Ldev/droidtop/shared/downloads/WaitReason;Ljava/lang/Long;ILjava/lang/Object;)Ldev/droidtop/shared/downloads/JobWait;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ldev/droidtop/shared/downloads/WaitReason;
+	public final fun getUntilMs ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/droidtop/shared/downloads/WaitReason : java/lang/Enum {
+	public static final field NETWORK Ldev/droidtop/shared/downloads/WaitReason;
+	public static final field RETRY Ldev/droidtop/shared/downloads/WaitReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/droidtop/shared/downloads/WaitReason;
+	public static fun values ()[Ldev/droidtop/shared/downloads/WaitReason;
+}
+
