@@ -1,0 +1,31 @@
+public final class dev/droidtop/shared/http/Http {
+	public static final field INSTANCE Ldev/droidtop/shared/http/Http;
+	public static final field MAX_REDIRECTS I
+	public final fun open (Ldev/droidtop/shared/http/Http$Request;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public final fun read (Ldev/droidtop/shared/http/Http$Request;J)[B
+}
+public class dev/droidtop/shared/http/Http$Failure : java/io/IOException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Integer;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getStatus ()Ljava/lang/Integer;
+}
+
+public final class dev/droidtop/shared/http/Http$Request {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;[BZLjava/lang/String;II)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;[BZLjava/lang/String;IIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAllowPlainHttp ()Z
+	public final fun getBody ()[B
+	public final fun getConnectTimeoutMs ()I
+	public final fun getHeaders ()Ljava/util/Map;
+	public final fun getMethod ()Ljava/lang/String;
+	public final fun getReadTimeoutMs ()I
+	public final fun getUrl ()Ljava/lang/String;
+	public final fun getUserAgent ()Ljava/lang/String;
+}
+
+public final class dev/droidtop/shared/http/Http$TooLarge : dev/droidtop/shared/http/Http$Failure {
+	public fun <init> (J)V
+	public final fun getLimit ()J
+}
+
+
