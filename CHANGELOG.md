@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `downloads`: the engine's platform-neutral parts, moved in from the aria2-engine repo: `DownloadRequest`, `DownloadKind`, `DownloadStatus`, `DownloadFile`, `EngineEvent`, `EngineConfig` (the options an engine refuses, forces or defaults), `UserAgent`, and `DownloadEngineControl`, the interface a program uses whatever runs the engine. The Android implementation goes to mytop-android.
+
 ## 0.1.0
 
 - The repository, holding the download job model, resume, the aria2 bridge, mirrors, debrid.
