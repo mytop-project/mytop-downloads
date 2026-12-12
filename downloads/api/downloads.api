@@ -43,6 +43,22 @@ public final class dev/droidtop/shared/downloads/DownloadFile {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class dev/droidtop/shared/downloads/DownloadFiles {
+	public static final field DIGEST_MISMATCH Ljava/lang/String;
+	public static final field INSTANCE Ldev/droidtop/shared/downloads/DownloadFiles;
+	public static final field TORRENT_MAX_BYTES J
+	public final fun archiveStem (Ljava/lang/String;)Ljava/lang/String;
+	public final fun digestHex (Ljava/io/File;Ljava/lang/String;)Ljava/lang/String;
+	public final fun freeName (Ljava/io/File;Ljava/lang/String;)Ljava/io/File;
+	public final fun looksLikeMetalink ([B)Z
+	public final fun looksLikeTorrent ([B)Z
+	public final fun moveFile (Ljava/io/File;Ljava/io/File;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun moveFile$default (Ldev/droidtop/shared/downloads/DownloadFiles;Ljava/io/File;Ljava/io/File;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public final fun newVersionFolder (Ljava/io/File;Ljava/lang/String;)Ljava/io/File;
+	public final fun strongestDigest (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lkotlin/Pair;
+	public final fun verifyDigest (Ljava/io/File;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public final class dev/droidtop/shared/downloads/DownloadKind : java/lang/Enum {
 	public static final field METALINK Ldev/droidtop/shared/downloads/DownloadKind;
 	public static final field TORRENT Ldev/droidtop/shared/downloads/DownloadKind;
