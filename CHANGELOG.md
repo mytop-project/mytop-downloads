@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `downloads`: the guarded fetch, moved in from OniiDroid's `net-core`: `EngineFetch` (one transfer or swarm through an engine, with its polling, local-network passes and refusals), `TransferEngine`, `SwarmSource`, `Transfer`, `TransferRequest`, `SwarmRequest`, `EngineOptions`, `EngineErrors`, `RedirectGuard` (every redirect hop checked) and `LocalAddresses`. Adds kotlinx-coroutines as an `api` dependency. Tests moved with it.
 - `downloads`: the engine's platform-neutral parts, moved in from the aria2-engine repo: `DownloadRequest`, `DownloadKind`, `DownloadStatus`, `DownloadFile`, `EngineEvent`, `EngineConfig` (the options an engine refuses, forces or defaults), `UserAgent`, and `DownloadEngineControl`, the interface a program uses whatever runs the engine. The Android implementation goes to mytop-android.
 
 ## 0.1.0
