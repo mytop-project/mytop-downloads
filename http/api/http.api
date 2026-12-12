@@ -4,6 +4,7 @@ public final class dev/droidtop/shared/http/Http {
 	public final fun open (Ldev/droidtop/shared/http/Http$Request;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
 	public final fun read (Ldev/droidtop/shared/http/Http$Request;J)[B
 }
+
 public class dev/droidtop/shared/http/Http$Failure : java/io/IOException {
 	public fun <init> (Ljava/lang/String;Ljava/lang/Integer;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -27,5 +28,4 @@ public final class dev/droidtop/shared/http/Http$TooLarge : dev/droidtop/shared/
 	public fun <init> (J)V
 	public final fun getLimit ()J
 }
-
 
