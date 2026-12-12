@@ -1,3 +1,142 @@
+public abstract interface class dev/droidtop/shared/downloads/DownloadEngineControl {
+	public abstract fun active ()Ljava/util/List;
+	public abstract fun add (Ldev/droidtop/shared/downloads/DownloadRequest;)Ljava/lang/String;
+	public abstract fun changeGlobalOption (Ljava/util/Map;)I
+	public abstract fun changeOption (Ljava/lang/String;Ljava/util/Map;)I
+	public abstract fun pause (Ljava/lang/String;Z)I
+	public static synthetic fun pause$default (Ldev/droidtop/shared/downloads/DownloadEngineControl;Ljava/lang/String;ZILjava/lang/Object;)I
+	public abstract fun remove (Ljava/lang/String;Z)I
+	public static synthetic fun remove$default (Ldev/droidtop/shared/downloads/DownloadEngineControl;Ljava/lang/String;ZILjava/lang/Object;)I
+	public abstract fun resume (Ljava/lang/String;)I
+	public abstract fun status (Ljava/lang/String;)Ldev/droidtop/shared/downloads/DownloadStatus;
+}
+
+public final class dev/droidtop/shared/downloads/DownloadEngineControl$DefaultImpls {
+	public static synthetic fun pause$default (Ldev/droidtop/shared/downloads/DownloadEngineControl;Ljava/lang/String;ZILjava/lang/Object;)I
+	public static synthetic fun remove$default (Ldev/droidtop/shared/downloads/DownloadEngineControl;Ljava/lang/String;ZILjava/lang/Object;)I
+}
+
+public final class dev/droidtop/shared/downloads/DownloadEngineControlKt {
+	public static final fun setGlobalLimits (Ldev/droidtop/shared/downloads/DownloadEngineControl;JJLjava/lang/Integer;)I
+	public static synthetic fun setGlobalLimits$default (Ldev/droidtop/shared/downloads/DownloadEngineControl;JJLjava/lang/Integer;ILjava/lang/Object;)I
+	public static final fun setLimits (Ldev/droidtop/shared/downloads/DownloadEngineControl;Ljava/lang/String;JJ)I
+	public static synthetic fun setLimits$default (Ldev/droidtop/shared/downloads/DownloadEngineControl;Ljava/lang/String;JJILjava/lang/Object;)I
+}
+
+public final class dev/droidtop/shared/downloads/DownloadFile {
+	public fun <init> (Ljava/lang/String;JJZLjava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;JJZLjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()Z
+	public final fun component5 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;JJZLjava/util/List;)Ldev/droidtop/shared/downloads/DownloadFile;
+	public static synthetic fun copy$default (Ldev/droidtop/shared/downloads/DownloadFile;Ljava/lang/String;JJZLjava/util/List;ILjava/lang/Object;)Ldev/droidtop/shared/downloads/DownloadFile;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCompletedLength ()J
+	public final fun getLength ()J
+	public final fun getPath ()Ljava/lang/String;
+	public final fun getSelected ()Z
+	public final fun getUris ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/droidtop/shared/downloads/DownloadKind : java/lang/Enum {
+	public static final field METALINK Ldev/droidtop/shared/downloads/DownloadKind;
+	public static final field TORRENT Ldev/droidtop/shared/downloads/DownloadKind;
+	public static final field URI Ldev/droidtop/shared/downloads/DownloadKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/droidtop/shared/downloads/DownloadKind;
+	public static fun values ()[Ldev/droidtop/shared/downloads/DownloadKind;
+}
+
+public final class dev/droidtop/shared/downloads/DownloadRequest {
+	public fun <init> (Ldev/droidtop/shared/downloads/DownloadKind;Ljava/util/List;[BLjava/util/Map;)V
+	public synthetic fun <init> (Ldev/droidtop/shared/downloads/DownloadKind;Ljava/util/List;[BLjava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ldev/droidtop/shared/downloads/DownloadKind;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()[B
+	public final fun component4 ()Ljava/util/Map;
+	public final fun copy (Ldev/droidtop/shared/downloads/DownloadKind;Ljava/util/List;[BLjava/util/Map;)Ldev/droidtop/shared/downloads/DownloadRequest;
+	public static synthetic fun copy$default (Ldev/droidtop/shared/downloads/DownloadRequest;Ldev/droidtop/shared/downloads/DownloadKind;Ljava/util/List;[BLjava/util/Map;ILjava/lang/Object;)Ldev/droidtop/shared/downloads/DownloadRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEffectiveKind ()Ldev/droidtop/shared/downloads/DownloadKind;
+	public final fun getKind ()Ldev/droidtop/shared/downloads/DownloadKind;
+	public final fun getMetadata ()[B
+	public final fun getOptions ()Ljava/util/Map;
+	public final fun getUris ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun isMagnet ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/droidtop/shared/downloads/DownloadStatus {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;JJJIIILjava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;JJJIIILjava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/util/List;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun component4 ()J
+	public final fun component5 ()J
+	public final fun component6 ()I
+	public final fun component7 ()I
+	public final fun component8 ()I
+	public final fun component9 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;JJJIIILjava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;)Ldev/droidtop/shared/downloads/DownloadStatus;
+	public static synthetic fun copy$default (Ldev/droidtop/shared/downloads/DownloadStatus;Ljava/lang/String;Ljava/lang/String;JJJIIILjava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Ldev/droidtop/shared/downloads/DownloadStatus;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnnounceList ()Ljava/util/List;
+	public final fun getCompletedLength ()J
+	public final fun getDownloadSpeed ()I
+	public final fun getErrorCode ()I
+	public final fun getFiles ()Ljava/util/List;
+	public final fun getFollowedBy ()Ljava/util/List;
+	public final fun getGid ()Ljava/lang/String;
+	public final fun getState ()Ljava/lang/String;
+	public final fun getTorrentName ()Ljava/lang/String;
+	public final fun getTotalLength ()J
+	public final fun getUploadLength ()J
+	public final fun getUploadSpeed ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/droidtop/shared/downloads/EngineConfig {
+	public static final field CA_BUNDLE Ljava/lang/String;
+	public static final field CLAIM Ljava/lang/String;
+	public static final field INSTANCE Ldev/droidtop/shared/downloads/EngineConfig;
+	public static final field LOG Ljava/lang/String;
+	public static final field STATE Ljava/lang/String;
+	public static final field VIRTUAL_ROOT Ljava/lang/String;
+	public final fun globalChange (Ljava/util/Map;)Ljava/util/Map;
+	public final fun insideRoot (Ljava/lang/String;)Z
+	public final fun perDownload (Ljava/util/Map;)Ljava/util/Map;
+	public final fun sessionOptions (Ljava/util/Map;)Ljava/util/Map;
+}
+
+public final class dev/droidtop/shared/downloads/EngineEvent : java/lang/Enum {
+	public static final field BT_COMPLETE Ldev/droidtop/shared/downloads/EngineEvent;
+	public static final field COMPLETE Ldev/droidtop/shared/downloads/EngineEvent;
+	public static final field Companion Ldev/droidtop/shared/downloads/EngineEvent$Companion;
+	public static final field ERROR Ldev/droidtop/shared/downloads/EngineEvent;
+	public static final field PAUSE Ldev/droidtop/shared/downloads/EngineEvent;
+	public static final field START Ldev/droidtop/shared/downloads/EngineEvent;
+	public static final field STOP Ldev/droidtop/shared/downloads/EngineEvent;
+	public final fun getCode ()I
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/droidtop/shared/downloads/EngineEvent;
+	public static fun values ()[Ldev/droidtop/shared/downloads/EngineEvent;
+}
+
+public final class dev/droidtop/shared/downloads/EngineEvent$Companion {
+	public final fun of (I)Ldev/droidtop/shared/downloads/EngineEvent;
+}
+
 public final class dev/droidtop/shared/downloads/JobNumbers {
 	public fun <init> ()V
 	public fun <init> (JJJJII)V
@@ -50,6 +189,14 @@ public final class dev/droidtop/shared/downloads/JobWait {
 	public final fun getUntilMs ()Ljava/lang/Long;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/droidtop/shared/downloads/UserAgent {
+	public static final field FALLBACK_MAJOR I
+	public static final field INSTANCE Ldev/droidtop/shared/downloads/UserAgent;
+	public final fun forDownloads (Ljava/lang/String;)Ljava/lang/String;
+	public final fun optionsFor (Ldev/droidtop/shared/downloads/DownloadKind;Ljava/util/Map;Ljava/lang/String;)Ljava/util/Map;
+	public final fun sanitize (Ljava/lang/String;)Ljava/lang/String;
 }
 
 public final class dev/droidtop/shared/downloads/WaitReason : java/lang/Enum {
