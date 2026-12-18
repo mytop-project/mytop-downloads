@@ -121,6 +121,20 @@ class TransferRequest(
 }
 
 /**
+ * An upload, a transfer the other way: [source], a file of the engine's download folder, is sent as the raw body (no
+ * multipart) of a [method] request, PUT or POST, to [url] with [headers] (a `Content-Type`, the credentials). Any 2xx
+ * answer is success and its body is saved as [answer], beside [source]. A failed upload is sent again from its start, and a
+ * redirect is not followed. Only https: a body and its credentials do not go over plain http.
+ */
+class UploadRequest(val url: String, val headers: Map<String, String>, val method: String, val source: File, val answer: File) {
+    init {
+        require(method == "PUT" || method == "POST") { "an upload is a PUT or a POST" }
+        require(url.startsWith("https://", ignoreCase = true)) { "an upload goes to an https address" }
+        require(source.parentFile == answer.parentFile) { "an upload's file is in the engine's folder, beside its answer" }
+    }
+}
+
+/**
  * A download of several files: [source]'s files land in [folder], a folder of their own in the engine's download folder,
  * which is the download's whole: moving [folder] moves it, and a new fetch into it carries on from what is there.
  * [maxBytes] above 0 refuses a larger download as soon as its length is known.
@@ -155,6 +169,14 @@ object EngineOptions {
             }
         }
         if (lines.isNotEmpty()) options["header"] = lines.joinToString("\n")
+        return options
+    }
+
+    /** The options of an upload: [forRequest]'s, for its answer's name, and the method and the file of the body. */
+    fun forUpload(answerName: String, headers: Map<String, String>, method: String, sourceName: String): Map<String, String> {
+        val options = LinkedHashMap(forRequest(answerName, headers))
+        options["upload-method"] = method
+        options["upload-file"] = "${EngineConfig.VIRTUAL_ROOT}/$sourceName"
         return options
     }
 }
@@ -237,6 +259,29 @@ object EngineFetch {
                 withContext(io) { request.files().forEach { it.delete() } }
                 restarted = true
             },
+            report = report,
+        )
+    }
+
+    /**
+     * The runner for an upload ([UploadRequest]): the same endings and the same patience with the network as [fetch]. The
+     * answer's body is the file [UploadRequest.answer]; a failed upload is sent again from its start.
+     */
+    suspend fun upload(
+        engine: TransferEngine,
+        request: UploadRequest,
+        report: (EngineProgress) -> Unit,
+        size: SizeFormat,
+        io: CoroutineDispatcher = Dispatchers.IO,
+        /** A host's addresses, for the local-network pass ([LocalAddresses.passesFor]). */
+        lookup: (String) -> List<java.net.InetAddress> = { java.net.InetAddress.getAllByName(it).toList() },
+        follow: (String) -> String = { RedirectGuard.resolve(it, emptyMap(), allow = {}).url },
+    ) {
+        val asTransfer = TransferRequest(request.url, request.headers, request.answer)
+        retrying(
+            // The address is not walked first: that would send a request it did not mean to, and a redirect of an upload is an error.
+            attempt = { attempt(engine, asTransfer, false, report, size, { url, headers -> RedirectGuard.Resolved(url, headers) }, io, lookup, follow, request) },
+            restart = { withContext(io) { asTransfer.files().forEach { it.delete() } } },
             report = report,
         )
     }
@@ -335,9 +380,14 @@ object EngineFetch {
         io: CoroutineDispatcher,
         lookup: (String) -> List<java.net.InetAddress>,
         follow: (String) -> String,
+        upload: UploadRequest? = null,
     ): End {
         val resolved = withContext(io) { resolve(request.url, request.headers) }
-        val options = EngineOptions.forRequest(request.destination.name, resolved.headers, request.range)
+        val options = if (upload == null) {
+            EngineOptions.forRequest(request.destination.name, resolved.headers, request.range)
+        } else {
+            EngineOptions.forUpload(request.destination.name, resolved.headers, upload.method, upload.source.name)
+        }
         request.destination.parentFile?.let { withContext(io) { it.mkdirs() } }
         // The address droidtop sends this download to may be the person's own server (a NAS, a tailnet machine): the
         // engine gets a pass for exactly it while the download runs. Nothing else local is reachable, torrents included.

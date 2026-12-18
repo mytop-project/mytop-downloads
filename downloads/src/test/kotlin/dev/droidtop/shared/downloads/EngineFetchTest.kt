@@ -210,6 +210,37 @@ class EngineFetchTest {
     }
 
     @Test
+    fun anUploadIsAddedWithItsMethodAndItsFile() = runTest {
+        val engine = FakeEngine(listOf(listOf(complete(4))))
+        val source = File(dir, "save.bin").apply { writeBytes(ByteArray(4)) }
+        val request = UploadRequest("https://cloud.example/save/1", mapOf("Content-Type" to "application/octet-stream"), "PUT", source, File(dir, "answer.txt"))
+        EngineFetch.upload(engine, request, { }, size, Dispatchers.Unconfined)
+        val (url, options) = engine.added.single()
+        assertEquals("https://cloud.example/save/1", url)
+        assertEquals("PUT", options["upload-method"])
+        assertEquals("${EngineConfig.VIRTUAL_ROOT}/save.bin", options["upload-file"])
+        assertEquals("answer.txt", options["out"])
+        assertEquals("Content-Type: application/octet-stream", options["header"])
+    }
+
+    @Test
+    fun anUploadNeedsHttpsAndAMethodAndAFileBesideItsAnswer() {
+        val source = File(dir, "save.bin")
+        val answer = File(dir, "a")
+        for (bad in listOf<() -> Any>(
+            { UploadRequest("http://cloud.example/x", emptyMap(), "PUT", source, answer) },
+            { UploadRequest("https://cloud.example/x", emptyMap(), "DELETE", source, answer) },
+            { UploadRequest("https://cloud.example/x", emptyMap(), "POST", source, File(dir, "sub/a")) },
+        )) {
+            try {
+                bad()
+                fail("refused")
+            } catch (_: IllegalArgumentException) {
+            }
+        }
+    }
+
+    @Test
     fun aServerThatCannotResumeStartsTheFileAgainAndSaysSo() = runTest {
         val engine = FakeEngine(listOf(listOf(failed(8)), listOf(active(1 * mib, 100 * mib), complete(100 * mib))))
         target.writeBytes(ByteArray(10))

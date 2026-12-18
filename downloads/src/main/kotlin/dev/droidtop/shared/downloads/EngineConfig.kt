@@ -96,6 +96,8 @@ object EngineConfig {
     fun perDownload(host: Map<String, String>): Map<String, String> = buildMap {
         for ((key, value) in host) {
             if (key in REFUSED || key.startsWith("on-")) continue
+            // An upload sends a file of the engine's folder and no other: with its file refused, the upload is refused.
+            if (key == "upload-file" && !insideRoot(value)) continue
             put(key, if (key == "dir" && !insideRoot(value)) VIRTUAL_ROOT else value)
         }
     }

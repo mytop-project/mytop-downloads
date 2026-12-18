@@ -45,4 +45,13 @@ class EngineConfigTest {
     fun `torrents seed only when asked`() {
         assertEquals("0", EngineConfig.sessionOptions(emptyMap())["seed-time"])
     }
+
+    @Test
+    fun `an upload sends a file of the engine's folder and no other`() {
+        val inside = "${EngineConfig.VIRTUAL_ROOT}/save.bin"
+        val asked = mapOf("upload-method" to "PUT", "upload-file" to inside)
+        assertEquals(asked, EngineConfig.perDownload(asked))
+        assertFalse("upload-file" in EngineConfig.perDownload(mapOf("upload-file" to "/data/data/host/secret")))
+        assertFalse("upload-file" in EngineConfig.perDownload(mapOf("upload-file" to "${EngineConfig.VIRTUAL_ROOT}/../x")))
+    }
 }

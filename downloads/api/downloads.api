@@ -183,6 +183,8 @@ public final class dev/droidtop/shared/downloads/EngineFetch {
 	public static synthetic fun fetch$default (Ldev/droidtop/shared/downloads/EngineFetch;Ldev/droidtop/shared/downloads/TransferEngine;Ldev/droidtop/shared/downloads/TransferRequest;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun fetchSwarm (Ldev/droidtop/shared/downloads/TransferEngine;Ldev/droidtop/shared/downloads/SwarmRequest;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun fetchSwarm$default (Ldev/droidtop/shared/downloads/EngineFetch;Ldev/droidtop/shared/downloads/TransferEngine;Ldev/droidtop/shared/downloads/SwarmRequest;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun upload (Ldev/droidtop/shared/downloads/TransferEngine;Ldev/droidtop/shared/downloads/UploadRequest;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun upload$default (Ldev/droidtop/shared/downloads/EngineFetch;Ldev/droidtop/shared/downloads/TransferEngine;Ldev/droidtop/shared/downloads/UploadRequest;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class dev/droidtop/shared/downloads/EngineGoneException : java/io/IOException {
@@ -194,6 +196,7 @@ public final class dev/droidtop/shared/downloads/EngineOptions {
 	public static final field INSTANCE Ldev/droidtop/shared/downloads/EngineOptions;
 	public final fun forRequest (Ljava/lang/String;Ljava/util/Map;Lkotlin/ranges/LongRange;)Ljava/util/Map;
 	public static synthetic fun forRequest$default (Ldev/droidtop/shared/downloads/EngineOptions;Ljava/lang/String;Ljava/util/Map;Lkotlin/ranges/LongRange;ILjava/lang/Object;)Ljava/util/Map;
+	public final fun forUpload (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)Ljava/util/Map;
 }
 
 public final class dev/droidtop/shared/downloads/EngineProgress {
@@ -389,6 +392,15 @@ public final class dev/droidtop/shared/downloads/TransferRequest {
 
 public final class dev/droidtop/shared/downloads/TransferRequest$Companion {
 	public final fun controlFile (Ljava/io/File;)Ljava/io/File;
+}
+
+public final class dev/droidtop/shared/downloads/UploadRequest {
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/io/File;Ljava/io/File;)V
+	public final fun getAnswer ()Ljava/io/File;
+	public final fun getHeaders ()Ljava/util/Map;
+	public final fun getMethod ()Ljava/lang/String;
+	public final fun getSource ()Ljava/io/File;
+	public final fun getUrl ()Ljava/lang/String;
 }
 
 public final class dev/droidtop/shared/downloads/UserAgent {

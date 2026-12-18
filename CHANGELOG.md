@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `downloads`: `UploadRequest` and `EngineFetch.upload`, the other direction of a transfer: a file of the engine's folder sent as the raw body (no multipart) of a PUT or POST to an https address, any 2xx answer saved beside it; `EngineOptions.forUpload`. `EngineConfig` drops an `upload-file` outside the engine's folder. Needs aniki-dl with `upload-method` and `upload-file`.
 - `downloads`: `DownloadFiles`, the file steps of a finished download, moved in from OniiDroid's `DownloadJobs`: `freeName` (never replaces a file), `newVersionFolder`, `moveFile` (across volumes), `archiveStem`, `looksLikeTorrent`, `looksLikeMetalink`, `strongestDigest`, `digestHex`, `verifyDigest`.
 - New module `http`: `Http`, Enginehost's one HTTP helper (https only, redirects followed by hand and only to https, plain http only when the caller allows it and never with a key, answers bounded), moved here unchanged apart from the package. Plain JVM, no dependencies.
 - `downloads`: the guarded fetch, moved in from OniiDroid's `net-core`: `EngineFetch` (one transfer or swarm through an engine, with its polling, local-network passes and refusals), `TransferEngine`, `SwarmSource`, `Transfer`, `TransferRequest`, `SwarmRequest`, `EngineOptions`, `EngineErrors`, `RedirectGuard` (every redirect hop checked) and `LocalAddresses`. Adds kotlinx-coroutines as an `api` dependency. Tests moved with it.
