@@ -5,7 +5,7 @@ name: CI
 # (mytop-project/tracker#867 D2: "each repo's CI builds and tests every app that uses it").
 on:
   push:
-    branches: [main, "ci/**", "review/**"]
+    branches: [main, develop, "ci/**", "review/**"]
   pull_request:
   workflow_dispatch:
 
