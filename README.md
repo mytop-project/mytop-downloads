@@ -1,5 +1,6 @@
 # mytop-downloads
 
+[Public Kotlin API and behavior](API.md)
 Shared code for droidtop, Pythia, Enginehost and droidtop-agent: the download job model, resume, the aria2 bridge, mirrors, debrid (#638) and host resolvers (#789).
 
 One of the shared libraries of mytop-project/tracker#867, in the split the owner approved on 2026-11-21
