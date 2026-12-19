@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - `downloads`: `UploadRequest` and `EngineFetch.upload`, the other direction of a transfer: a file of the engine's folder sent as the raw body (no multipart) of a PUT or POST to an https address, any 2xx answer saved beside it; `EngineOptions.forUpload`. `EngineConfig` drops an `upload-file` outside the engine's folder. Needs aniki-dl with `upload-method` and `upload-file`.
 - `downloads`: `DownloadFiles`, the file steps of a finished download, moved in from OniiDroid's `DownloadJobs`: `freeName` (never replaces a file), `newVersionFolder`, `moveFile` (across volumes), `archiveStem`, `looksLikeTorrent`, `looksLikeMetalink`, `strongestDigest`, `digestHex`, `verifyDigest`.
