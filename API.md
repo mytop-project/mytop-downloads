@@ -318,7 +318,10 @@ Progress uses integer completed × 100 / total clamped to 0–100 for positive
 totals. STALL_POLLS (3) consecutive readings without growth or positive speed
 signal waiting except during magnet detail lookup. No final callback is required.
 Non-cancellable cleanup attempts to remove known unsettled jobs and revoke
-opened passes, suppressing individual cleanup failures.
+opened passes, suppressing individual cleanup failures. Accepted engine IDs
+and completed swarm parents' successor IDs are recorded before returning
+from blocking engine calls, so cancellation at the dispatcher boundary still
+removes each currently owned transfer once while retaining partial files.
 
 #### Failures
 

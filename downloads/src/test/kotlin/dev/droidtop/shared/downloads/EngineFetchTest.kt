@@ -5,10 +5,14 @@ import java.io.IOException
 import java.nio.file.Files
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -19,6 +23,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 /** The transfer loop against an engine that answers from a script (docs/SPEC.md 12a "One download engine"). */
+@OptIn(ExperimentalCoroutinesApi::class)
 class EngineFetchTest {
     private val dir: File = Files.createTempDirectory("engine-fetch").toFile()
     private val target = File(dir, "acquire_1.bin")
@@ -114,6 +119,134 @@ class EngineFetchTest {
         val waiting = reports.last()
         assertTrue(waiting.waiting)
         assertEquals(null, waiting.transfer)
+    }
+
+    @Test
+    fun cancellingDuringSingleFileAdmissionStillRemovesTheAcceptedGid() = runTest {
+        val fake = FakeEngine(listOf(listOf(active(mib, 100 * mib))))
+        lateinit var job: Job
+        var statusCalls = 0
+        val engine = object : TransferEngine by fake {
+            override fun add(url: String, options: Map<String, String>): String {
+                val gid = fake.add(url, options)
+                // The engine already accepted the job, but withContext must dispatch its result back
+                // to a different dispatcher. Cancel before it returns that result.
+                job.cancel()
+                return gid
+            }
+
+            override fun status(gid: String): Transfer? {
+                statusCalls++
+                return fake.status(gid)
+            }
+        }
+        val control = TransferRequest.controlFile(target)
+        target.writeText("partial body")
+        control.writeText("control data")
+        val reports = mutableListOf<EngineProgress>()
+        val io = StandardTestDispatcher(testScheduler, name = "engine I/O")
+        job = launch(StandardTestDispatcher(testScheduler, name = "download caller")) {
+            EngineFetch.fetch(engine, request(), { reports += it }, size, passThrough, io, lookup = { emptyList() })
+        }
+        advanceUntilIdle()
+        assertTrue(job.isCancelled)
+        assertEquals(1, fake.added.size)
+        assertEquals(listOf("gid1"), fake.removed)
+        assertEquals(0, statusCalls)
+        assertTrue(reports.isEmpty())
+        assertEquals("partial body", target.readText())
+        assertEquals("control data", control.readText())
+    }
+
+    @Test
+    fun cancellingDuringSwarmAdmissionRemovesTheAcceptedGidWithoutResuming() = runTest {
+        lateinit var job: Job
+        val removed = mutableListOf<String>()
+        var adds = 0
+        var reported = 0
+        var resumed = 0
+        var statusCalls = 0
+        val engine = object : TransferEngine {
+            override fun add(url: String, options: Map<String, String>): String = error("not a single file")
+            override fun addSwarm(source: SwarmSource, folder: File, options: Map<String, String>): String {
+                adds++
+                assertEquals("true", options["pause"])
+                job.cancel()
+                return "swarm"
+            }
+            override fun reported(gid: String): List<String> { reported++; return emptyList() }
+            override fun resume(gid: String) { resumed++ }
+            override fun status(gid: String): Transfer? { statusCalls++; return active(mib, 100 * mib) }
+            override fun remove(gid: String) { removed += gid }
+        }
+        target.writeText("partial swarm")
+        val control = TransferRequest.controlFile(target).apply { writeText("resume data") }
+        val reports = mutableListOf<EngineProgress>()
+        val io = StandardTestDispatcher(testScheduler, name = "engine I/O")
+        job = launch(StandardTestDispatcher(testScheduler, name = "download caller")) {
+            EngineFetch.fetchSwarm(engine, SwarmRequest(SwarmSource.Torrent(byteArrayOf(1)), dir),
+                { reports += it }, size, io, lookup = { emptyList() })
+        }
+        advanceUntilIdle()
+        assertTrue(job.isCancelled)
+        assertEquals(1, adds)
+        assertEquals(listOf("swarm"), removed)
+        assertEquals(0, reported)
+        assertEquals(0, resumed)
+        assertEquals(0, statusCalls)
+        assertTrue(reports.isEmpty())
+        assertEquals("partial swarm", target.readText())
+        assertEquals("resume data", control.readText())
+    }
+
+    @Test
+    fun cancellingDuringSwarmHandoffRemovesTheDiscoveredSuccessorsExactlyOnce() = runTest {
+        lateinit var job: Job
+        val removed = mutableListOf<String>()
+        val seen = mutableListOf<String>()
+        val engine = object : TransferEngine {
+            override fun add(url: String, options: Map<String, String>): String = error("not a single file")
+            override fun addSwarm(source: SwarmSource, folder: File, options: Map<String, String>): String = "metadata"
+            override fun status(gid: String): Transfer? {
+                seen += gid
+                assertEquals("metadata", gid)
+                job.cancel()
+                return Transfer("complete", 0, 0, 0, 0, followedBy = listOf("file-a", "file-b", "file-a"))
+            }
+            override fun remove(gid: String) { removed += gid }
+        }
+        val reports = mutableListOf<EngineProgress>()
+        val io = StandardTestDispatcher(testScheduler, name = "engine I/O")
+        job = launch(StandardTestDispatcher(testScheduler, name = "download caller")) {
+            EngineFetch.fetchSwarm(engine, SwarmRequest(SwarmSource.Magnet("magnet:?xt=urn:btih:fixture"), dir),
+                { reports += it }, size, io, lookup = { emptyList() })
+        }
+        advanceUntilIdle()
+        assertTrue(job.isCancelled)
+        assertEquals(listOf("metadata"), seen)
+        assertEquals(listOf("file-a", "file-b"), removed)
+        assertTrue(reports.isEmpty())
+    }
+
+    @Test
+    fun aNormalSwarmHandoffCompletesEachUniqueSuccessorWithoutRemovingIt() = runTest {
+        val removed = mutableListOf<String>()
+        val seen = mutableListOf<String>()
+        val engine = object : TransferEngine {
+            override fun add(url: String, options: Map<String, String>): String = error("not a single file")
+            override fun addSwarm(source: SwarmSource, folder: File, options: Map<String, String>): String = "metadata"
+            override fun status(gid: String): Transfer? {
+                seen += gid
+                return if (gid == "metadata") {
+                    Transfer("complete", 0, 0, 0, 0, followedBy = listOf("file-a", "file-b", "file-a"))
+                } else complete(mib)
+            }
+            override fun remove(gid: String) { removed += gid }
+        }
+        EngineFetch.fetchSwarm(engine, SwarmRequest(SwarmSource.Magnet("magnet:?xt=urn:btih:fixture"), dir),
+            {}, size, StandardTestDispatcher(testScheduler, name = "engine I/O"), lookup = { emptyList() })
+        assertEquals(listOf("metadata", "file-a", "file-b"), seen)
+        assertTrue(removed.isEmpty())
     }
 
     @Test

@@ -397,7 +397,9 @@ object EngineFetch {
         var settled = false
         try {
             withContext(io) { passes.forEach { pass -> engine.allowLocal(pass.first, pass.second).also { opened += pass } } }
-            gid = withContext(io) { engine.add(resolved.url, options) }
+            // Record the accepted ID on the engine side of the dispatcher boundary. A pause/cancel
+            // can discard withContext's result after the blocking add completed; finally still owns it.
+            withContext(io) { gid = engine.add(resolved.url, options) }
             var completed = 0L
             var stalledPolls = 0
             while (true) {
@@ -455,7 +457,7 @@ object EngineFetch {
         // On a new attempt the pieces already in the folder are checked and kept, not fetched again.
         val options = mapOf("check-integrity" to "true") + if (readByEngine) mapOf("pause" to "true") else emptyMap()
         val opened = mutableListOf<Pair<java.net.InetAddress, Int>>()
-        val live = mutableListOf<String>()
+        val live = linkedSetOf<String>()
         var settled = false
         try {
             suspend fun vouch(addresses: List<String>) = withContext(io) {
@@ -465,8 +467,7 @@ object EngineFetch {
                 }
             }
             if (source is SwarmSource.Magnet) vouch(LocalAddresses.magnetAddresses(source.uri))
-            val gid = withContext(io) { engine.addSwarm(source, request.folder, options) }
-            live += gid
+            val gid = withContext(io) { engine.addSwarm(source, request.folder, options).also { live += it } }
             if (readByEngine) {
                 vouch(withContext(io) { engine.reported(gid) })
                 withContext(io) { engine.resume(gid) }
@@ -475,19 +476,24 @@ object EngineFetch {
             var stalledPolls = 0
             while (true) {
                 turn(engine, live.toList())
-                val now = live.toList().map { gid -> gid to (withContext(io) { engine.status(gid) } ?: throw EngineGoneException("the engine no longer knows the download")) }
+                // The engine may already have replaced a metadata/Metalink job with its files.
+                // Transfer cleanup ownership before crossing the cancellable return boundary.
+                val now = live.toList().map { gid ->
+                    gid to withContext(io) {
+                        val transfer = engine.status(gid) ?: throw EngineGoneException("the engine no longer knows the download")
+                        if (transfer.state == "complete" && transfer.followedBy.isNotEmpty()) {
+                            live.remove(gid)
+                            live.addAll(transfer.followedBy)
+                        }
+                        transfer
+                    }
+                }
                 now.firstOrNull { it.second.state == "error" }?.let { (failedGid, failed) ->
                     settled = true
                     withContext(io) { live.filter { it != failedGid }.forEach { runCatching { engine.remove(it) } } }
                     return End(failed.errorCode, maxOf(completed, now.sumOf { it.second.completedLength }))
                 }
                 if (now.any { it.second.state == "removed" }) throw EngineGoneException("the engine dropped the download")
-                for ((gid, transfer) in now) {
-                    if (transfer.state == "complete" && transfer.followedBy.isNotEmpty()) {
-                        live.remove(gid)
-                        live.addAll(transfer.followedBy.filter { it !in live })
-                    }
-                }
                 val leaves = now.filter { it.first in live }.map { it.second }
                 // The poll a download became others: they are asked about on the next one.
                 if (leaves.isEmpty()) continue
