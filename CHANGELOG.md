@@ -1,8 +1,12 @@
 # Changelog
 
-## 0.2.0
+## 0.2.1
 
 - Cancel or pause a transfer even when the engine accepts it just as the job is cancelled. Swarm metadata handoffs stop their discovered file transfers once and retain partial files for resuming.
+- Release qualified unstable, testing and stable source from their matching branches; preserve existing version tags.
+
+## 0.2.0
+
 - `downloads`: `UploadRequest` and `EngineFetch.upload`, the other direction of a transfer: a file of the engine's folder sent as the raw body (no multipart) of a PUT or POST to an https address, any 2xx answer saved beside it; `EngineOptions.forUpload`. `EngineConfig` drops an `upload-file` outside the engine's folder. Needs aniki-dl with `upload-method` and `upload-file`.
 - `downloads`: `DownloadFiles`, the file steps of a finished download, moved in from OniiDroid's `DownloadJobs`: `freeName` (never replaces a file), `newVersionFolder`, `moveFile` (across volumes), `archiveStem`, `looksLikeTorrent`, `looksLikeMetalink`, `strongestDigest`, `digestHex`, `verifyDigest`.
 - New module `http`: `Http`, Enginehost's one HTTP helper (https only, redirects followed by hand and only to https, plain http only when the caller allows it and never with a key, answers bounded), moved here unchanged apart from the package. Plain JVM, no dependencies.
