@@ -5,7 +5,7 @@ name: CI
 # (mytop-project/tracker#867 D2: "each repo's CI builds and tests every app that uses it").
 on:
   push:
-    branches: [main, develop, "ci/**", "review/**"]
+    branches: [develop, unstable, testing, stable]
   pull_request:
   workflow_dispatch:
 
@@ -61,9 +61,17 @@ jobs:
     with:
       platforms-ref: 10323d975d59f4131d8e3760ab079524ce8bf017
 
+  release-policy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/test_release_channel.py
+
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [test, api-compat, spec]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/stable' || github.ref == 'refs/heads/testing' || github.ref == 'refs/heads/unstable')
+    needs: [test, api-compat, spec, release-policy]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -79,10 +87,4 @@ jobs:
           set -eu
           version="$(sed -n 's/^lib\.version=//p' gradle.properties)"
           [ -n "$version" ] || { echo "no lib.version in gradle.properties" >&2; exit 1; }
-          tag="v$version"
-          if gh api "repos/$REPO/git/ref/tags/$tag" >/dev/null 2>&1; then
-            echo "$tag is already released"
-          else
-            gh api -X POST "repos/$REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" >/dev/null
-            echo "released $tag at $GITHUB_SHA"
-          fi
+          python3 tools/release_channel.py "$version"
